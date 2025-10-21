@@ -1,148 +1,102 @@
-import React from 'react'
-import '../assets/css/login.css'
-import { useState } from 'react';
-import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from 'react'
+import './Login.css'
 import Swal from 'sweetalert2'
-import imagenDelizia from '../assets/img/logoDeliziaFondo.png' 
+import { useNavigate, Link } from 'react-router-dom';
+import axios from 'axios';
+
 const URI = 'http://localhost:8000/auth/';
-const URITOKEN = 'http://localhost:8000/usuario/';
-const URIcliente = 'http://localhost:8000/cliente/';
+
 const Login = () => {
+
+    const [correo, setCorreo] = useState("");
+    const [contrasena, setConrasena] = useState("");
+
     const navigate = useNavigate();
-    const [username, setUsername] = useState('');
-    const [password, setPassword] = useState('');
-    const [cliente, setCliente] = useState('Cliente');
+
+
+
     const handleSubmit = async (event) => {
         event.preventDefault();
 
         try {
-            const res = await axios.post(URI, { username, password });
-            console.log(res.data.status);
-            if (res.data.status === "success_usuario") {
-                // const token = res.data.token;
-                const idUsuarioActivo = res.data.id;
+            const res = await axios.post(URI, { correo, contrasena });
+            if (res.data.status === "success") {
 
-                // localStorage.setItem('token', token);
+                const token = res.data.token;
+                const rol = res.data.rol;
+                const name = res.data.nombre;
+                const apellido = res.data.apellido;
+                const id_usuario = res.data.id_usuario;
+                const logoPath = res.data.logo_path;
 
-                const respuesta = await axios.get(`${URITOKEN}${idUsuarioActivo}`);
 
-                const data = respuesta.data;
-                const nombre = data.nombre;
-                const username = data.username;
-                const password = data.password;
-                const rol = data.rol;
-
-                localStorage.setItem('nombre', nombre);
+                localStorage.setItem('token', token);
+                localStorage.setItem('nombre', name);
+                localStorage.setItem('apellido', apellido);
                 localStorage.setItem('rol', rol);
-                localStorage.setItem('username', username);
-                localStorage.setItem('password', password);
+                localStorage.setItem('id_user', id_usuario);
+                localStorage.setItem('logo_path', logoPath);
 
+                console.log(logoPath)
                 Swal.fire({
-                    title: `BIENVENIDO "${nombre}"`,
+                    title: `BIENVENIDO "${name}"`,
                     text: `Has iniciado sesión como: ${rol}`,
                     icon: "success"
                 }).then(() => {
-                    navigate('/');
+                    if (rol == 'PADRE') {
+                        navigate('/portalPadres')
+                    } else {
+                        navigate('/home')
+                    }
                 });
-                
-            } else if (res.data.status === "success_cliente") {
-
-                const idClienteActivo = res.data.id;
-
-                // localStorage.setItem('token', token);
-
-                const respuesta = await axios.get(`${URIcliente}${idClienteActivo}`);
-
-                const data = respuesta.data;
-                const nombre = data.nombre;
-                const username = data.username;
-                const password = data.password;
-
-                localStorage.setItem('id', idClienteActivo);
-                localStorage.setItem('nombre', nombre);
-                localStorage.setItem('rol', cliente);
-                localStorage.setItem('username', username);
-                localStorage.setItem('password', password);
-                
-                Swal.fire({
-                    title: `BIENVENIDO "${nombre}"`,
-                    text: `Que tengas una buena instancia`,
-                    icon: "success"
-                }).then(() => {
-                    navigate('/');
-                });
-                
-            }  else {
+            } else {
                 Swal.fire({
                     title: "Advertencia",
                     text: "Contraseña y/o usuario incorrectos",
                     icon: "warning"
                 });
             }
-
         } catch (err) {
             console.error(err);
-            console.log("eror : " + err)
             alert("A error occurredaaaaaaaaaaaa");
         }
+
     };
-    const loginInvitado= ()=> {
-        localStorage.setItem('nombre', 'invitado');
-        localStorage.setItem('rol', 'cliente');
-        navigate('/')
-    }
+
     return (
-        <div className='container-padre'>
-            <div className="login-container">
-                <h2 className="login-title">Login <img  className='logoDelizia' src={imagenDelizia} alt="" /></h2>
-                <form onSubmit={handleSubmit}>
-                    <div className="form-group">
-                        <label htmlFor="username" className="form-label">Usuario</label>
+        <div className="login-container">
+            <div className="login-box">
+                <h2 className="login-title">Sistema de Gestión de Eventos Escolares</h2>
+                <form onSubmit={handleSubmit} className="login-form">
+                    <div className="input-group">
+                        <label>Correo</label>
                         <input
                             type="text"
-                            className="form-input"
-                            id="username"
-                            name="username"
-                            onChange={(e) => setUsername(e.target.value)}
+                            className='inputs'
+                            placeholder="Ingrese su usuario"
+                            onChange={(e) => setCorreo(e.target.value)}
                             required
                         />
                     </div>
-                    <div className="form-group">
-                        <label htmlFor="password" className="form-label">Contraseña</label>
+                    <div className="input-group">
+                        <label>Contraseña</label>
                         <input
+                            className='inputs'
                             type="password"
-                            className="form-input"
-                            id="password"
-                            name="password"
-                            onChange={(e) => setPassword(e.target.value)}
+                            placeholder="Ingrese su contraseña"
+                            onChange={(e) => setConrasena(e.target.value)}
                             required
                         />
                     </div>
-                    <div className="form-check">
-                        <input
-                            type="checkbox"
-                            className="form-check-input"
-                            id="rememberMe"
-                        />
-                        <label
-                            className="form-check-label"
-                            htmlFor="rememberMe"
-                        >
-                            Recordarme
-                        </label>
-                    </div>
-                    <button type="submit" className="btn-submit">Iniciar sesión</button>
+                    <button type="submit" className="btn-login">Ingresar</button>
                 </form>
-                <div  onClick={loginInvitado} className="forgot-password">
-                    <a onClick={loginInvitado} className="forgot-link">Entrar como Invitado</a>
-                </div>
-                <div className="register-container">
-                    <p className='text-dark'>¿No tienes una cuenta?</p>
-                    <a href="/registroCliente" className="btn-register">Registrarse</a>
+                <div className="login-links">
+                    <Link >¿Olvidó su contraseña?</Link>
+                    <Link to='/registro' >Crear cuenta</Link>
                 </div>
             </div>
         </div>
-    )
+    );
 }
+
 export default Login
